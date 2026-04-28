@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IXL Integers — Grid Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ks-blue:        #19325A;
+  --ks-blue-light:  #4682F0;
+  --ks-green:       #325550;
+  --ks-green-light: #1E826E;
+  --ks-gold:        #9B693B;
+  --ks-gold-light:  #D29642;
+
+  --a-solid:   #4682F0;
+  --a-dark:    #0f2044;
+  --a-bg:      #EAF1FE;
+  --a-mid:     #b8d0fa;
+
+  --b-solid:   #1E826E;
+  --b-dark:    #073d32;
+  --b-bg:      #E0F4EF;
+  --b-mid:     #96d9cc;
+
+  --page-bg:   #111827;
+  --panel-bg:  #1c2535;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Lexend', sans-serif; background: var(--page-bg); min-height: 100vh; color: #fff; }
+
+.page-bg {
+  background: var(--page-bg);
+  background-image:
+    radial-gradient(ellipse at 10% 0%, rgba(70,130,240,0.18) 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 100%, rgba(30,130,110,0.18) 0%, transparent 40%);
+  min-height: 100vh;
+  padding-bottom: 2rem;
+}
+
+header {
+  background: var(--ks-blue);
+  padding: 10px 22px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 3px solid var(--a-solid);
+}
+.ks-logo {
+  width: 36px; height: 36px; background: #fff; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: var(--ks-blue); flex-shrink: 0;
+}
+.header-title h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+.header-title p  { font-size: 10px; font-weight: 300; color: rgba(255,255,255,0.5); margin-top: 2px; letter-spacing: 0.07em; text-transform: uppercase; }
+
+.main {
+  max-width: 1120px; margin: 0 auto; padding: 12px 12px 0;
+  display: grid; grid-template-columns: 1fr 296px; gap: 12px; align-items: start;
+}
+
+/* SCOREBOARD */
+.scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.team-card { border-radius: 10px; padding: 12px 14px; border: 3px solid transparent; transition: border-color 0.15s, transform 0.15s; }
+.team-card.active { border-color: #fff; transform: scale(1.015); }
+.team-a-card { background: var(--a-solid); }
+.team-b-card { background: var(--b-solid); }
+.team-label  { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.65; margin-bottom: 2px; }
+.team-name-input {
+  background: transparent; border: none; border-bottom: 2px solid rgba(255,255,255,0.3);
+  color: #fff; font-family: 'Lexend', sans-serif; font-size: 17px; font-weight: 700;
+  width: 100%; outline: none; padding: 2px 0; margin-bottom: 7px;
+}
+.team-name-input::placeholder { opacity: 0.3; }
+.team-stats { display: flex; gap: 18px; }
+.stat .val { font-size: 30px; font-weight: 800; line-height: 1; }
+.stat .lbl { font-size: 9px; font-weight: 500; opacity: 0.55; text-transform: uppercase; letter-spacing: 0.08em; }
+
+.turn-bar {
+  text-align: center; background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1); border-radius: 7px;
+  padding: 7px 14px; font-size: 12px; font-weight: 300;
+  color: rgba(255,255,255,0.65); margin-bottom: 10px;
+}
+.turn-bar strong { color: #fff; font-weight: 700; }
+
+/* GRID */
+.grid-wrap { overflow-x: auto; }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; min-width: 390px; }
+
+.cell {
+  aspect-ratio: 1; border-radius: 8px;
+  border: 2px solid #ccc; background: #fff;
+  cursor: pointer; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px;
+  transition: transform 0.1s, box-shadow 0.1s;
+  position: relative; overflow: hidden; padding: 4px;
+}
+.cell:hover { transform: scale(1.05); box-shadow: 0 4px 18px rgba(0,0,0,0.35); }
+.cell.selected { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(255,255,255,0.3); transform: scale(1.06); z-index: 2; }
+
+.cell .cell-code  { font-size: 10px; font-weight: 700; color: #999; line-height: 1; letter-spacing: 0.03em; }
+.cell .cell-score { font-size: 20px; font-weight: 800; color: #333; line-height: 1; }
+.cell .cell-name  { font-size: 7.5px; font-weight: 400; color: #555; text-align: center; line-height: 1.25; max-width: 93%; }
+
+.cell.team-a { background: var(--a-bg); border-color: var(--a-mid); }
+.cell.team-a .cell-code  { color: var(--a-dark); }
+.cell.team-a .cell-score { color: var(--a-dark); }
+.cell.team-a .cell-name  { color: #1a3060; opacity: 0.8; }
+
+.cell.in-snake-a { background: var(--a-solid); border-color: var(--a-dark); }
+.cell.in-snake-a .cell-code  { color: rgba(255,255,255,0.7); }
+.cell.in-snake-a .cell-score { color: #fff; }
+.cell.in-snake-a .cell-name  { color: rgba(255,255,255,0.8); }
+.cell.in-snake-a .cell-star  { color: #fff; }
+
+.cell.team-b { background: var(--b-bg); border-color: var(--b-mid); }
+.cell.team-b .cell-code  { color: var(--b-dark); }
+.cell.team-b .cell-score { color: var(--b-dark); }
+.cell.team-b .cell-name  { color: #0d4035; opacity: 0.8; }
+
+.cell.in-snake-b { background: var(--b-solid); border-color: var(--b-dark); }
+.cell.in-snake-b .cell-code  { color: rgba(255,255,255,0.7); }
+.cell.in-snake-b .cell-score { color: #fff; }
+.cell.in-snake-b .cell-name  { color: rgba(255,255,255,0.8); }
+.cell.in-snake-b .cell-star  { color: #fff; }
+
+.cell.free-square {
+  background: #fffbef; border: 2px dashed #d4a83a; cursor: default;
+}
+.cell.free-square:hover { transform: none; box-shadow: none; }
+.cell.free-square .cell-code { font-size: 20px; color: #b8862a; }
+.cell.free-square .cell-name { font-size: 9px; font-weight: 600; color: #a87820; }
+
+.cell.free-in-snake-a { background: #c8dafb; border: 2px solid var(--a-solid); }
+.cell.free-in-snake-a .cell-code { color: var(--a-dark); }
+.cell.free-in-snake-a .cell-name { color: var(--a-dark); }
+
+.cell.free-in-snake-b { background: #a8ddd4; border: 2px solid var(--b-solid); }
+.cell.free-in-snake-b .cell-code { color: var(--b-dark); }
+.cell.free-in-snake-b .cell-name { color: var(--b-dark); }
+
+.cell-star { position: absolute; top: 2px; right: 4px; font-size: 9px; font-weight: 800; }
+
+.legend { display: flex; justify-content: center; gap: 20px; margin-top: 8px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 300; color: rgba(255,255,255,0.5); }
+.legend-dot { width: 11px; height: 11px; border-radius: 3px; }
+.legend-dot.a    { background: var(--a-solid); }
+.legend-dot.b    { background: var(--b-solid); }
+.legend-dot.free { background: #fffbef; border: 1px dashed #d4a83a; }
+
+.ixl-hint { text-align: center; margin-top: 7px; font-size: 11px; font-weight: 300; color: rgba(255,255,255,0.25); }
+.ixl-hint a { color: #7aaaf8; text-decoration: none; }
+.ixl-hint a:hover { text-decoration: underline; }
+
+/* SIDE PANEL */
+.panel-box {
+  background: var(--panel-bg); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+}
+.panel-box h3 {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(255,255,255,0.35); margin-bottom: 12px;
+}
+.no-selection { text-align: center; padding: 20px 0; color: rgba(255,255,255,0.28); font-size: 13px; font-weight: 300; line-height: 1.6; }
+.no-selection .arrow { font-size: 22px; display: block; margin-bottom: 6px; opacity: 0.25; }
+
+.sel-code   { font-size: 12px; font-weight: 700; color: var(--a-solid); letter-spacing: 0.05em; margin-bottom: 3px; }
+.sel-name   { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 5px; line-height: 1.2; }
+.sel-holder { font-size: 11px; font-weight: 300; color: rgba(255,255,255,0.45); margin-bottom: 14px; }
+
+.score-entry label {
+  display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 6px;
+}
+.score-entry input[type=number] {
+  width: 100%; padding: 10px 14px;
+  font-family: 'Lexend', sans-serif; font-size: 34px; font-weight: 800;
+  background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.12);
+  border-radius: 7px; color: #fff; outline: none; text-align: center; margin-bottom: 10px;
+  transition: border-color 0.15s;
+}
+.score-entry input[type=number]:focus { border-color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.09); }
+
+.who-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+.who-btn {
+  padding: 9px 6px; border-radius: 7px; border: 2px solid transparent;
+  font-family: 'Lexend', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.12s;
+}
+.who-btn.team-a-btn { background: rgba(70,130,240,0.1); border-color: rgba(70,130,240,0.2); color: #7fb2f9; }
+.who-btn.team-a-btn.active { background: var(--a-solid); border-color: var(--a-solid); color: #fff; }
+.who-btn.team-b-btn { background: rgba(30,130,110,0.1); border-color: rgba(30,130,110,0.2); color: #4dc9ad; }
+.who-btn.team-b-btn.active { background: var(--b-solid); border-color: var(--b-solid); color: #fff; }
+
+.submit-btn {
+  width: 100%; padding: 11px;
+  font-family: 'Lexend', sans-serif; font-size: 14px; font-weight: 800;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  background: #fff; color: #111; border: none; border-radius: 7px;
+  cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+}
+.submit-btn:hover { opacity: 0.88; transform: scale(1.01); }
+
+.how-to p { font-size: 12px; font-weight: 300; line-height: 1.85; color: rgba(255,255,255,0.5); }
+.how-to strong { color: #fff; font-weight: 600; }
+
+.reset-btn {
+  width: 100%; padding: 9px; background: transparent;
+  border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.35);
+  border-radius: 7px; font-family: 'Lexend', sans-serif; font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s;
+}
+.reset-btn:hover { border-color: rgba(255,255,255,0.3); color: rgba(255,255,255,0.7); }
+
+/* WINNER */
+.winner-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(5,10,20,0.9); z-index: 100;
+  align-items: center; justify-content: center;
+}
+.winner-overlay.show { display: flex; }
+.winner-card {
+  background: var(--ks-blue); border: 3px solid var(--a-solid);
+  border-radius: 16px; padding: 40px 48px; text-align: center;
+  max-width: 400px; width: 90%;
+}
+.winner-trophy { font-size: 52px; margin-bottom: 10px; }
+.winner-title  { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+.winner-sub    { font-size: 14px; font-weight: 300; color: rgba(255,255,255,0.6); margin-bottom: 24px; line-height: 1.6; white-space: pre-line; }
+.winner-close  {
+  padding: 12px 32px; background: #fff; color: var(--ks-blue);
+  border: none; border-radius: 8px; font-family: 'Lexend', sans-serif;
+  font-size: 15px; font-weight: 800; cursor: pointer;
+}
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #fff; color: #111; padding: 10px 24px; border-radius: 24px;
+  font-family: 'Lexend', sans-serif; font-size: 13px; font-weight: 600;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5); transition: transform 0.28s;
+  z-index: 200; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 720px) {
+  .main { grid-template-columns: 1fr; }
+  .side-panel { order: -1; }
+}
+</style>
+</head>
+<body>
+<div class="page-bg">
+
+<header>
+  <div class="ks-logo">KS</div>
+  <div class="header-title">
+    <h1>Integer Grid Challenge</h1>
+    <p>6th Grade · IXL Units O, P &amp; W · Claim squares · Build your snake</p>
+  </div>
+</header>
+
+<div class="main">
+  <div>
+    <div class="scoreboard">
+      <div class="team-card team-a-card" id="card-a">
+        <div class="team-label">Team A · Blue</div>
+        <input class="team-name-input" id="name-a" placeholder="Team Blue" maxlength="18" />
+        <div class="team-stats">
+          <div class="stat"><div class="val" id="cells-a">0</div><div class="lbl">Squares</div></div>
+          <div class="stat"><div class="val" id="snake-a">0</div><div class="lbl">Snake</div></div>
+        </div>
+      </div>
+      <div class="team-card team-b-card" id="card-b">
+        <div class="team-label">Team B · Green</div>
+        <input class="team-name-input" id="name-b" placeholder="Team Green" maxlength="18" />
+        <div class="team-stats">
+          <div class="stat"><div class="val" id="cells-b">0</div><div class="lbl">Squares</div></div>
+          <div class="stat"><div class="val" id="snake-b">0</div><div class="lbl">Snake</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="turn-bar">Select any square — enter that student's IXL SmartScore</div>
+
+    <div class="grid-wrap">
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot a"></div>Team A's snake</div>
+      <div class="legend-item"><div class="legend-dot b"></div>Team B's snake</div>
+      <div class="legend-item"><div class="legend-dot free"></div>Free square</div>
+    </div>
+    <div class="ixl-hint">
+      <a href="https://www.ixl.com/math/grade-6" target="_blank">ixl.com/math/grade-6</a>
+      · Units O (Understanding Integers) · P (Integer Operations) · W.10
+    </div>
+  </div>
+
+  <div class="side-panel">
+    <div class="panel-box">
+      <h3>Score Entry</h3>
+      <div id="no-sel" class="no-selection">
+        <span class="arrow">↑</span>
+        Pick a square on the board to challenge it
+      </div>
+      <div id="entry-area" style="display:none">
+        <div class="sel-code" id="sel-code"></div>
+        <div class="sel-name" id="sel-name"></div>
+        <div class="sel-holder" id="sel-holder"></div>
+        <div class="score-entry">
+          <label>IXL SmartScore (0–100)</label>
+          <input type="number" id="score-in" min="0" max="100" placeholder="—" />
+        </div>
+        <div class="who-row">
+          <button class="who-btn team-a-btn" id="btn-team-a" onclick="setTeam('A')">Team A</button>
+          <button class="who-btn team-b-btn" id="btn-team-b" onclick="setTeam('B')">Team B</button>
+        </div>
+        <button class="submit-btn" onclick="submitScore()">Submit Score</button>
+      </div>
+    </div>
+
+    <div class="panel-box how-to">
+      <h3>How to Win</h3>
+      <p>
+        Enter a student's IXL SmartScore to claim a square.<br><br>
+        The other team can <strong>flip</strong> any square by scoring <strong>higher</strong>.<br><br>
+        The team with the <strong>longest connected snake</strong> wins — connections go up, down, left, and right.<br><br>
+        Solid squares show each team's current longest snake path.
+      </p>
+    </div>
+
+    <button class="reset-btn" onclick="resetGame()">↺ Reset Game</button>
+  </div>
+</div>
+
+<div class="winner-overlay" id="winner-overlay">
+  <div class="winner-card">
+    <div class="winner-trophy">🏆</div>
+    <div class="winner-title" id="winner-title"></div>
+    <div class="winner-sub" id="winner-sub"></div>
+    <button class="winner-close" onclick="document.getElementById('winner-overlay').classList.remove('show')">Play Again →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CHALLENGES = [
+  { code: 'O.1',  name: 'Understanding integers' },
+  { code: 'O.2',  name: 'Integers on number lines' },
+  { code: 'O.3',  name: 'Graph integers on h/v number lines' },
+  { code: 'O.4',  name: 'Understanding opposite integers' },
+  { code: 'O.5',  name: 'Understanding absolute value' },
+  { code: 'O.6',  name: 'Absolute value' },
+  { code: 'O.7',  name: 'Compare integers' },
+  { code: 'O.8',  name: 'Put integers in order' },
+  { code: 'O.9',  name: 'Integer inequalities w/ abs. values' },
+  { code: 'O.10', name: 'Absolute value & integers: word problems' },
+  { code: 'P.1',  name: 'Add integers using counters' },
+  { code: 'P.2',  name: 'Add integers using number lines' },
+  { code: 'P.3',  name: 'Add integers' },
+  { code: 'P.4',  name: 'Subtract integers using counters' },
+  { code: 'P.5',  name: 'Subtract integers using number lines' },
+  { code: 'P.6',  name: 'Subtract integers' },
+  { code: 'P.7',  name: 'Add & subtract integers: find the sign' },
+  { code: 'P.8',  name: 'Add & subtract integers: word problems' },
+  { code: 'P.9',  name: 'Add & subtract integers: I/O tables' },
+  { code: 'P.10', name: 'Add three or more integers' },
+  { code: 'P.11', name: 'Multiply by negative: number line' },
+  { code: 'P.12', name: 'Multiply integers: find the sign' },
+  { code: 'P.13', name: 'Multiply integers' },
+  { code: 'P.14', name: 'Divide integers: find the sign' },
+  { code: 'P.15', name: 'Divide integers' },
+  { code: 'P.16', name: 'Add, subtract, multiply, or divide integers' },
+  { code: 'P.17', name: 'Evaluate expressions with integers' },
+  { code: 'W.10', name: 'Compare temps above & below zero' },
+];
+
+const FREE = { code: '★', name: 'Free Square', isFree: true };
+const COLS = 5, ROWS = 6, TOTAL = 30;
+// Center of a 5×6 grid: row index 2 (0-based) = positions 10-14
+// Two center cells of row 2 = col 2 (idx 12) and col 3 (idx 13) ... 
+// Actually visual center: row 2 cols 1-2 (idx 11,12) or row 2-3 cols 2 (idx 12,17)
+// Best "center" for 5×6: row 2 col 2 (idx 12) and row 3 col 2 (idx 17)
+const FREE_POSITIONS = new Set([12, 17]);
+
+let cells = [], selected = null, scoringTeam = null;
+
+function buildGrid() {
+  const positions = [];
+  for (let i = 0; i < TOTAL; i++) if (!FREE_POSITIONS.has(i)) positions.push(i);
+
+  const shuffled = [...CHALLENGES];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  cells = Array.from({ length: TOTAL }, (_, i) => ({
+    id: i,
+    challenge: FREE_POSITIONS.has(i) ? FREE : shuffled[positions.indexOf(i)],
+    owner: null, score: 0,
+  }));
+}
+
+function getNeighbors(id) {
+  const row = Math.floor(id / COLS), col = id % COLS, nb = [];
+  if (row > 0) nb.push(id - COLS);
+  if (row < ROWS - 1) nb.push(id + COLS);
+  if (col > 0) nb.push(id - 1);
+  if (col < COLS - 1) nb.push(id + 1);
+  return nb;
+}
+
+function longestSnake(team) {
+  // A cell is traversable if it's owned by this team OR it's a free square
+  const traversable = new Set(cells.filter(c => c.owner === team || c.challenge.isFree).map(c => c.id));
+  // Must start from a team-owned cell (not a free square)
+  const starts = new Set(cells.filter(c => c.owner === team).map(c => c.id));
+  if (!starts.size) return { len: 0, path: new Set() };
+  let bestPath = [];
+  function dfs(id, path, visited) {
+    visited.add(id); path.push(id);
+    let best = [...path];
+    for (const nb of getNeighbors(id)) {
+      if (traversable.has(nb) && !visited.has(nb)) {
+        const r = dfs(nb, path, visited);
+        if (r.length > best.length) best = r;
+      }
+    }
+    path.pop(); visited.delete(id); return best;
+  }
+  for (const id of starts) {
+    const p = dfs(id, [], new Set());
+    if (p.length > bestPath.length) bestPath = p;
+  }
+  return { len: bestPath.length, path: new Set(bestPath) };
+}
+
+function teamName(t) {
+  const v = document.getElementById(t === 'A' ? 'name-a' : 'name-b').value.trim();
+  return v || (t === 'A' ? 'Team Blue' : 'Team Green');
+}
+
+function renderGrid() {
+  const sA = longestSnake('A'), sB = longestSnake('B');
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  cells.forEach((c, i) => {
+    const div = document.createElement('div');
+    if (c.challenge.isFree) {
+      const inA = sA.path.has(i), inB = sB.path.has(i);
+      let cls = 'cell free-square';
+      if (inA) cls += ' free-in-snake-a';
+      if (inB) cls += ' free-in-snake-b';
+      div.className = cls;
+      div.innerHTML = `<span class="cell-code">★</span><span class="cell-name">Free Square</span>`;
+      grid.appendChild(div); return;
+    }
+    let cls = 'cell';
+    if (c.owner === 'A') cls += sA.path.has(i) ? ' in-snake-a' : ' team-a';
+    else if (c.owner === 'B') cls += sB.path.has(i) ? ' in-snake-b' : ' team-b';
+    if (selected === i) cls += ' selected';
+    div.className = cls;
+    const onSnake = sA.path.has(i) || sB.path.has(i);
+    div.innerHTML =
+      (onSnake ? `<span class="cell-star">★</span>` : '') +
+      `<span class="cell-code">${c.challenge.code}</span>` +
+      (c.score > 0 ? `<span class="cell-score">${c.score}</span>` : '') +
+      `<span class="cell-name">${c.challenge.name}</span>`;
+    div.onclick = () => selectCell(i);
+    grid.appendChild(div);
+  });
+
+  document.getElementById('cells-a').textContent = cells.filter(c => c.owner === 'A').length;
+  document.getElementById('cells-b').textContent = cells.filter(c => c.owner === 'B').length;
+  document.getElementById('snake-a').textContent = sA.len;
+  document.getElementById('snake-b').textContent = sB.len;
+  document.getElementById('card-a').classList.toggle('active', scoringTeam === 'A');
+  document.getElementById('card-b').classList.toggle('active', scoringTeam === 'B');
+}
+
+function selectCell(i) {
+  if (cells[i].challenge.isFree) return;
+  selected = i;
+  const c = cells[i];
+  document.getElementById('no-sel').style.display = 'none';
+  document.getElementById('entry-area').style.display = 'block';
+  document.getElementById('sel-code').textContent = c.challenge.code;
+  document.getElementById('sel-name').textContent = c.challenge.name;
+  document.getElementById('sel-holder').textContent =
+    c.owner ? `Held by ${teamName(c.owner)} · Score: ${c.score} — beat it to flip!` : 'Unclaimed';
+  document.getElementById('score-in').value = '';
+  document.getElementById('score-in').focus();
+  renderGrid();
+}
+
+function setTeam(t) {
+  scoringTeam = t;
+  document.getElementById('btn-team-a').classList.toggle('active', t === 'A');
+  document.getElementById('btn-team-b').classList.toggle('active', t === 'B');
+  document.getElementById('card-a').classList.toggle('active', t === 'A');
+  document.getElementById('card-b').classList.toggle('active', t === 'B');
+}
+
+function submitScore() {
+  if (selected === null) return;
+  if (!scoringTeam) { showToast('Pick a team first!'); return; }
+  const val = parseInt(document.getElementById('score-in').value, 10);
+  if (isNaN(val) || val < 0 || val > 100) { showToast('Enter a score 0–100'); return; }
+  const cell = cells[selected];
+  if (val > cell.score) {
+    const flipped = cell.owner && cell.owner !== scoringTeam;
+    cell.score = val; cell.owner = scoringTeam;
+    showToast(flipped
+      ? `Flipped! ${teamName(scoringTeam)} takes ${cell.challenge.code}`
+      : `${teamName(scoringTeam)} claims ${cell.challenge.code} — ${val}`);
+  } else {
+    showToast(`${val} doesn't beat ${cell.score}. Not enough!`);
+  }
+  selected = null;
+  document.getElementById('entry-area').style.display = 'none';
+  document.getElementById('no-sel').style.display = 'block';
+  document.getElementById('score-in').value = '';
+  renderGrid(); checkEndGame();
+}
+
+function checkEndGame() {
+  if (!cells.filter(c => !c.challenge.isFree).every(c => c.owner)) return;
+  const sA = longestSnake('A'), sB = longestSnake('B');
+  let title, sub;
+  if (sA.len > sB.len) {
+    title = `${teamName('A')} Wins!`;
+    sub = `Longest snake: ${sA.len} squares\n${teamName('A')}: ${sA.len}  ·  ${teamName('B')}: ${sB.len}`;
+  } else if (sB.len > sA.len) {
+    title = `${teamName('B')} Wins!`;
+    sub = `Longest snake: ${sB.len} squares\n${teamName('A')}: ${sA.len}  ·  ${teamName('B')}: ${sB.len}`;
+  } else {
+    title = "It's a Tie!";
+    sub = `Both teams have a snake of ${sA.len} squares`;
+  }
+  document.getElementById('winner-title').textContent = title;
+  document.getElementById('winner-sub').textContent = sub;
+  document.getElementById('winner-overlay').classList.add('show');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function resetGame() {
+  if (!confirm('Reset the board? All scores will be cleared.')) return;
+  buildGrid(); selected = null; scoringTeam = null;
+  document.getElementById('entry-area').style.display = 'none';
+  document.getElementById('no-sel').style.display = 'block';
+  document.getElementById('winner-overlay').classList.remove('show');
+  document.getElementById('btn-team-a').classList.remove('active');
+  document.getElementById('btn-team-b').classList.remove('active');
+  renderGrid();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && selected !== null) submitScore(); });
+
+buildGrid(); renderGrid();
+</script>
+</div>
+</body>
+</html>
